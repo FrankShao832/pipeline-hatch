@@ -26,6 +26,12 @@ MAC_APP = ROOT / "launcher" / "macos" / "Pipeline Hatch.app"
 LINUX_ENTRY = ROOT / "launcher" / "linux" / "Pipeline Hatch.desktop"
 WIN_SHELL = ROOT / "launcher" / "windows" / "PipelineHatch.bat"
 
+_PROJECT_ENV = ROOT / "env" / "bin" / "python"
+needs_project_env = pytest.mark.skipif(
+    not _PROJECT_ENV.is_file(),
+    reason="env/ is not shipped in the repo; rebuild it from environment.yml",
+)
+
 
 def _fake_env(root: Path, entry: str | None = None) -> Path:
     """Build a throw-away ``<root>/env`` layout; returns the root."""
@@ -49,6 +55,7 @@ def test_project_root_is_repo_root():
     assert (launch.project_root() / "pyproject.toml").is_file()
 
 
+@needs_project_env
 def test_real_project_env_interpreter_is_found():
     exe = launch.env_python(ROOT)
     assert exe is not None, "project env interpreter missing"
@@ -123,6 +130,7 @@ def test_alert_never_raises(capsys, monkeypatch):
 # -- Command-line contract --------------------------------------------------
 
 
+@needs_project_env
 def test_print_command_reports_resolved_command():
     proc = subprocess.run(
         [sys.executable, str(LAUNCH_PY), "--print-command"],
@@ -169,6 +177,7 @@ def test_macos_bundle_structure():
     assert 'exec "$PY" "$LAUNCHER"' in shell
 
 
+@needs_project_env
 def test_macos_bundle_delegates_to_launch_py():
     """End-to-end: shell -> system python3 -> launch.py, GUI-free."""
     if sys.platform != "darwin":
