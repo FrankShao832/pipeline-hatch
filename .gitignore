@@ -258,8 +258,7 @@ condaenv.*.requirements.txt
 # PyInstaller app backups (machine-local, never commit)
 dist_backup*/
 
-# Process material stays local: demo walkthrough (tied to a recorded video)
-# and acceptance screenshots
-# 过程物料只在本地：演示台词稿（绑着已录视频）与验收截图
-/docs/DEMO.md
-/docs/screenshots/
+# Process material stays local: demo walkthrough, acceptance screenshots,
+# vocabulary notes
+# 过程物料只在本地：演示台词稿、验收截图、词表笔记
+/docs/
