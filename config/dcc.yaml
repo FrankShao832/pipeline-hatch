@@ -53,7 +53,7 @@ dcc:
 # PIPELINE_* names are the publisher's primary source (see publisher.core.constants)
 pipeline:
   # Task vocabulary (working dirs + DEPARTMENT/PIPELINE_DEPARTMENT)
-  # Canonical department vocabulary (see docs/VOCABULARY.md): the department is
+  # Canonical department vocabulary: the department is
   # the data axis — it names the shot work folder and travels as DEPARTMENT.
   departments:
     - model

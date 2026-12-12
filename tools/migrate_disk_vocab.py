@@ -1,6 +1,6 @@
 """Migrate the project work trees to the agreed vocabulary (2026-10-25).
 
-Rule (see ``pipeline_hatch/docs/VOCABULARY.md``): a department is the data axis,
+Rule: a department is the data axis,
 a DCC never is a data segment. Existing shots are app-named (``<shot>/nuke``);
 this script renames them to the department shape:
 
