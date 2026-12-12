@@ -1,6 +1,6 @@
 """Department selector widget — populated from YAML config.
 
-Vocabulary (docs/VOCABULARY.md): the *department* (fx / comp / lighting) owns the
+Vocabulary: the *department* (fx / comp / lighting) owns the
 work — it is the data axis behind the shot workdir, the DEPARTMENT env var and
 the publish path. The selected DCC (see ``role_selector``) is only the
 application used to open that work. They are separate axes; this widget carries

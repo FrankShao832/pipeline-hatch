@@ -34,7 +34,7 @@ def resolve_workdir(shot_dir: str, dcc: str = "", department: str = "") -> str:
     """Pick the workdir for a shot, department first.
 
     The department is the data axis and owns the work folder; the DCC is the
-    runtime choice that opens it (see docs/VOCABULARY.md). Resolution order,
+    runtime choice that opens it. Resolution order,
     most specific first:
 
     1. ``<shot>/<department>/<dcc>`` — a department that uses several apps

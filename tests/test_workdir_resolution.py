@@ -1,6 +1,6 @@
 """Workdir resolution tests — department first, DCC only as a legacy fallback.
 
-Vocabulary (see ``docs/VOCABULARY.md``): the **department** owns the work folder
+Vocabulary: the **department** owns the work folder
 and the **DCC** is only the application that opens it. ``resolve_workdir``
 therefore resolves ``<shot>/<department>`` first.
 

@@ -76,9 +76,9 @@ See `launcher/README.md` for resolution order and the one machine-specific path 
 
 ## 词表：部门 vs DCC / Vocabulary (department vs DCC)
 
-Two axes, never interchangeable — full version in [`docs/VOCABULARY.md`](docs/VOCABULARY.md):
+Two axes, never interchangeable:
 
-两个轴，互不代替——完整版见 [`docs/VOCABULARY.md`](docs/VOCABULARY.md)：
+两个轴，互不代替：
 
 | Axis / 轴 | What it decides / 决定什么 | Where it lives / 存在于 |
 |:--|:--|:--|
@@ -98,8 +98,8 @@ The launcher starts with **Select your department** unset: a work folder is only
 
 启动器初始是 **Select your department** 未选状态：选了部门才解析工作目录。光有 DCC 不够；`<shot>/nuke` 这类应用名目录只作为未迁移旧树的兼容兜底保留。
 
-See also `docs/VOCABULARY.md` for the six rules (a dcc name never carries data identity; version counters are scoped to department + publish type; …).
-六条规则见 `docs/VOCABULARY.md`（DCC 名不承载数据身份；版本计数按部门 + 产物类型；……）。
+Rule of thumb: a DCC name never carries data identity, and version counters are scoped to department + publish type.
+一句话规则：DCC 名不承载数据身份；版本计数按部门 + 产物类型划分。
 
 ## 配置 / Configuration
 
@@ -223,8 +223,6 @@ pipeline-hatch/
 ├── config/                    # YAML configuration / YAML 配置
 │   ├── dcc.yaml              # DCC application settings / DCC 设置
 │   └── projects.yaml         # Project list and paths / 项目与路径
-├── docs/
-│   └── VOCABULARY.md         # Department vs DCC, path templates, rules / 部门 vs DCC、路径模板、规则
 ├── launcher/
 │   ├── main.py               # Application entry point / 入口
 │   ├── launch.py             # Stdlib desktop launcher (no Qt import) / 纯标准库桌面启动

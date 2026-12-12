@@ -5,7 +5,7 @@ the real launch cannot drift: the launcher calls :func:`build_env_context`, and
 any read-only consumer (settings panel, diagnostics, tests) calls the same
 function.
 
-Two axes, per ``docs/VOCABULARY.md``:
+Two axes:
 
 * ``DEPARTMENT`` / ``PIPELINE_DEPARTMENT`` — the department that owns the work;
 * ``DCC`` / ``PIPELINE_DCC`` — the application that opens it.
