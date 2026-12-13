@@ -28,6 +28,12 @@ dcc:
     app_name: "Nuke17.0v4.app"
     executable: "/Applications/Nuke17.0v4/Nuke17.0v4.app/Contents/MacOS/Nuke17.0"
   # katana is Linux-only; omit it on macOS (executable_exists() fails cleanly).
+  unreal:
+    # Direct binary, NOT the .app: the launcher exec's it so the injected
+    # PIPELINE_* environment is guaranteed to reach the editor (LaunchServices
+    # decides for itself whether `open -a` forwards the caller's environment).
+    engine_root: "/Users/Shared/Epic Games/UE_5.7"
+    executable: "/Users/Shared/Epic Games/UE_5.7/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor"
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Linux / 备用机 (uncomment and adjust on the backup machine)

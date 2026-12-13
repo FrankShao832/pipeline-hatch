@@ -461,10 +461,17 @@ class MainWindow(QMainWindow):
             logger.error(f"DCC not found in config: {self.role}")
             return
 
-        # Check if DCC application exists (macOS .app bundle or executable)
+        # Check if DCC application exists (macOS .app bundle or executable).
+        # A pinned DCC (Unreal) reports *why* it refuses — engine version drift
+        # is not a missing install, and "not found" would send the artist hunting
+        # for the wrong problem.
         if not self._check_dcc_exists(dcc):
-            self._show_info(f'{dcc.name} not found! Please check installation.')
-            logger.error(f"DCC application not found: {dcc.app_name or dcc.executable}")
+            detail = getattr(dcc, "last_error", "") or ""
+            message = f'{dcc.name} not found or not launchable! Please check installation.'
+            if detail:
+                message = f"{message}\n\n{detail}"
+            self._show_info(message)
+            logger.error(f"DCC application not ready: {dcc.app_name or dcc.executable} {detail}")
             return
 
         # Get selected file
@@ -550,21 +557,30 @@ class MainWindow(QMainWindow):
                 logger.info(f"Opening {dcc.name} startup script: {startup}")
                 self.file_tree.load_for_path(self.file_path)
 
-        # Build and execute command
-        if file_path and os.path.exists(file_path):
-            command = dcc.build_command(file_path=file_path)
-        else:
-            command = dcc.build_command(project_path=self.file_path)
-
-        # Merge pipeline env vars on top of current system environment,
-        # so the child process inherits PATH, HOME, HOUDINI_PATH, etc.
-        env = os.environ.copy()
-        env.update(dcc.prepare_environment(**env_context))
-
+        # Build and execute command. The build step is inside the try because a
+        # pinned DCC (Unreal) refuses to launch on version drift and raises a
+        # readable reason — that reason has to reach the artist, not the log.
         try:
+            if file_path and os.path.exists(file_path):
+                command = dcc.build_command(file_path=file_path)
+            else:
+                command = dcc.build_command(project_path=self.file_path)
+
+            # Merge pipeline env vars on top of current system environment,
+            # so the child process inherits PATH, HOME, HOUDINI_PATH, etc.
+            env = os.environ.copy()
+            env.update(dcc.prepare_environment(**env_context))
+
             # ``cwd`` is how a DCC without a project switch (Nuke) is opened
             # "in" the shot workdir; every other DCC returns None and inherits.
-            subprocess.Popen(command, env=env, cwd=dcc.launch_cwd(self.file_path))
+            # ``start_new_session`` detaches the DCC from the launcher's process
+            # group: closing the launcher must never take the artist's app down.
+            subprocess.Popen(
+                command,
+                env=env,
+                cwd=dcc.launch_cwd(self.file_path),
+                start_new_session=True,
+            )
             logger.info(f"Launched {dcc.name}")
             logger.debug(f"Command: {' '.join(command)}")
         except Exception as e:

@@ -46,6 +46,32 @@ dcc:
     flags:
       file: ""
 
+  unreal:
+    name: "Unreal Engine"
+    role: "unreal"
+    # engine_root / executable: see config/local.yaml (machine-local)
+    #
+    # Engine identity is PINNED here, not discovered at launch: the adapter
+    # compares the installed Engine/Build/Build.version and the project's
+    # EngineAssociation against these two values and refuses to start on a
+    # mismatch. Drift is how a project gets silently upgraded by an engine it
+    # cannot be downgraded from — see CompatibleChangelist in Build.version.
+    engine_version: "5.7"
+    engine_changelist: 51494982
+    flags:
+      project: "-project="
+      log: "-log"
+      nosplash: "-nosplash"
+      abslog: "-abslog="
+    #
+    # ONE Unreal project per SHOW, never per shot: the shot is a Level +
+    # Sequence inside the project and travels as PIPELINE_SHOT. An unmapped
+    # show is refused at launch with the show name in the message.
+    projects: {}
+      # CyberPunk: "${DEV}/projects/unreal/CyberPunk/CyberPunk.uproject"
+    # Test fallback only — remove once every show is mapped above.
+    default_project: "${DEV}/tools/unreal/menu_test/menu_test.uproject"
+
 # Pipeline environment variables
 # DCC     = application to launch (houdini/maya/nuke/katana)
 # DEPARTMENT = task being worked on (fx/comp/lighting/...) — also drives the

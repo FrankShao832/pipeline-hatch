@@ -8,6 +8,7 @@ from launcher.dcc.dcc_katana import KatanaDCC
 from launcher.dcc.dcc_maya import MayaDCC
 from launcher.dcc.dcc_houdini import HoudiniDCC
 from launcher.dcc.dcc_nuke import NukeDCC
+from launcher.dcc.dcc_unreal import UnrealDCC
 
 
 class DCCManager:
@@ -27,6 +28,7 @@ class DCCManager:
             "houdini": HoudiniDCC,
             "nuke": NukeDCC,
             "katana": KatanaDCC,
+            "unreal": UnrealDCC,
         }
 
     def get_dcc(self, role: str) -> Optional[BaseDCC]:
