@@ -624,3 +624,38 @@ class TestCreatingAProjectWritesBothStores:
         # becomes an error — that would keep the dialog open and invite creating
         # the project a second time.
         assert all("yaml" not in reason.lower() for _, reason in summary.errors)
+
+
+class TestEnvPathDiagnostics:
+    """A dead path in env.yaml must be caught here, not by Maya at startup.
+
+    2026-11-29: ``OCIO`` pointed at ``/Volumes/Development/color/aces_cg.ocio``,
+    a file that had never existed. The launcher resolved it happily and Maya
+    failed minutes later with its own colour-management message.
+    """
+
+    def test_override_naming_a_missing_file_is_reported(self, source):
+        missing = "/tmp/hatch-definitely-not-there.ocio"
+        source.save_env_row(EnvRow(name="OCIO", value=missing, scope="show",
+                                   scope_key="CyberPunk"))
+
+        hits = [d for d in source.diagnostics() if d.code == "W_ENV_PATH"]
+
+        assert [d.target for d in hits] == ["OCIO"]
+        assert missing in hits[0].message
+        assert hits[0].level == "warn"
+
+    def test_an_existing_file_is_not_reported(self, source, tmp_path):
+        real = tmp_path / "config.ocio"
+        real.write_text("ocio_profile_version: 2.1\n", encoding="utf-8")
+        source.save_env_row(EnvRow(name="OCIO", value=str(real), scope="show",
+                                   scope_key="CyberPunk"))
+
+        assert "W_ENV_PATH" not in {d.code for d in source.diagnostics()}
+
+    def test_directories_are_skipped(self, source):
+        """CACHE/ASSET roots get created on first use — warning is noise."""
+        source.save_env_row(EnvRow(name="CACHE_ROOT", value="/tmp/not-created-yet",
+                                   scope="show", scope_key="CyberPunk"))
+
+        assert "W_ENV_PATH" not in {d.code for d in source.diagnostics()}

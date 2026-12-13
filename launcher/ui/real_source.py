@@ -1070,6 +1070,44 @@ class RealSettingsDataSource:
                     f"{name} is whitelisted but never filled",
                     "The DCC layer skips missing keys silently.", target=name,
                 ))
+            # A value that names a *file* is read by the DCC at startup. When the
+            # file is missing, the launcher still looks perfect and the failure
+            # arrives in the application's own words minutes later (Maya
+            # 2026-11-29: "Color management settings cannot be applied … OCIO
+            # profile", from a path nobody had ever checked).
+            #
+            # Every project is scanned, not just the sampled one: the override
+            # that breaks is usually on a show you were not looking at —
+            # CyberPunk had no OCIO override at all, Rehearsal01 had the dead one.
+            # Directories are skipped on purpose: CACHE/ASSET roots are created
+            # on first use, and warning about them would train people to ignore
+            # this code.
+            reported: set[tuple[str, str, str]] = set()
+            for project in self.projects():
+                try:
+                    resolved_rows = self.resolved(project.name, "maya", "")
+                except Exception:  # noqa: BLE001 — a dead project must not kill the panel
+                    continue
+                for env_row in resolved_rows:
+                    value = (env_row.value or "").strip()
+                    if not value.startswith(os.sep):
+                        continue
+                    if not os.path.splitext(value)[1]:
+                        continue  # directory-shaped: may not exist yet
+                    if os.path.isfile(value):
+                        continue
+                    key = (project.name, env_row.name, value)
+                    if key in reported:
+                        continue
+                    reported.add(key)
+                    out.append(DiagnosticRow(
+                        "warn", "W_ENV_PATH",
+                        f"{env_row.name} names a file that is not there: {value}",
+                        f"Applies to {project.name} ({env_row.source}). "
+                        "The DCC reports this in its own words at startup.",
+                        target=env_row.name,
+                    ))
+
             dev_root = compute_dev_root(str(self._find(_sample.split("/")[0]).root
                                             if _sample else ""))
             if dev_root and not os.path.isdir(dev_root):
